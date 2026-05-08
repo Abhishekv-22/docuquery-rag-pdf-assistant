@@ -1,0 +1,33 @@
+# ─────────────────────────────────────────────
+# DocuQuery RAG — Python Dependencies
+# Install with: pip install -r requirements.txt
+# ─────────────────────────────────────────────
+
+# ── Core Framework ────────────────────────────
+langchain==0.2.16
+langchain-community==0.2.16
+langchain-core==0.2.39
+langchain-huggingface==0.0.3
+
+# ── Vector Database ───────────────────────────
+pymilvus==2.4.4               # Milvus Python client
+langchain-milvus==0.1.4       # LangChain ↔ Milvus integration
+
+# ── Embeddings ────────────────────────────────
+sentence-transformers==3.0.1  # Loads MiniLM and other HuggingFace models
+torch==2.3.1                  # Required by sentence-transformers (CPU version fine)
+
+# ── PDF Processing ────────────────────────────
+pypdf==4.3.1                  # Pure Python PDF reader — simple and reliable
+
+# ── LLM Providers ─────────────────────────────
+langchain-openai==0.1.24
+langchain-ollama==0.1.3
+openai==1.43.0
+
+# ── Frontend ──────────────────────────────────
+streamlit==1.37.1             # Our web UI framework
+
+# ── Utilities ─────────────────────────────────
+python-dotenv==1.0.1          # Loads .env files into os.environ
+tqdm==4.66.5                  # Progress bars for long operations
