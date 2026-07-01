@@ -89,79 +89,60 @@ def format_docs(docs: List[Document]) -> str:
     return "\n\n---\n\n".join(formatted)
 
 
-#def build_rag_chain():
-    """
-    Build the full RAG chain using LangChain Expression Language (LCEL).
+def build_rag_chain(question: str, retrieved_chunks):
 
-    Chain structure:
-      Input: {"question": "..."}
-        │
-        ├─→ retriever   → fetches relevant Document chunks from Milvus
-        │                 (runs in parallel with passing question through)
-        │
-        ├─→ prompt      → formats chunks + question into the prompt template
-        │
-        ├─→ llm         → generates the answer
-        │
-        └─→ StrOutputParser → extracts plain text from the LLM response object
-
-    Returns:
-        A runnable LangChain chain.
-    """
-    retriever = get_retriever(top_k=Config.TOP_K_RESULTS)
     llm = get_llm()
 
-    # LCEL chain — reads like a recipe:
-    chain = (
-        {
-            # Run retriever on the question, then format the docs
-            "context": retriever | format_docs,
-            # Pass the question straight through unchanged
-            "question": RunnablePassthrough(),
-        }
-        | RAG_PROMPT       # fill in the prompt template
-        | llm              # generate the answer
-        | StrOutputParser()  # convert LLM output object → plain string
+    # Extract only documents
+    docs = [doc for doc, score in retrieved_chunks]
+
+    # Format retrieved chunks into context
+    context = format_docs(docs)
+
+    # Fill prompt template
+    prompt = RAG_PROMPT.format(
+        context=context,
+        question=question
     )
 
-    return chain
+    # Generate answer using LLM
+    response = llm.invoke(prompt)
 
+    return response
 
 def ask_question(question: str) -> Dict[str, Any]:
     """
-    Main entry point: ask a question and get back an answer + sources.
+    Main entry point: ask a question and get back
+    an answer + sources.
     """
 
     logger.info(f"Processing question: '{question}'")
 
-    # Retrieve relevant chunks using FAISS
+    # Retrieve relevant chunks
     retrieved_chunks = search_documents(
         query=question,
         k=Config.TOP_K_RESULTS
     )
 
     if not retrieved_chunks:
+
         return {
             "answer": "No relevant documents found. Please upload a PDF first.",
             "sources": [],
             "question": question,
         }
 
-    # Simple answer generation from retrieved chunks
     try:
-        answer_parts = []
 
-        for doc, score in retrieved_chunks:
-            answer_parts.append(doc.page_content)
-
-        answer = f"""
-Based on the retrieved document context:
-
-{answer_parts[0][:1200]}
-"""
+        answer = build_rag_chain(
+    question,
+    retrieved_chunks
+)
 
     except Exception as e:
+
         logger.error(f"Answer generation failed: {e}")
+
         answer = f"Error generating answer: {str(e)}"
 
     return {
