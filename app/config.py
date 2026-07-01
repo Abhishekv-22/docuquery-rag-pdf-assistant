@@ -27,8 +27,10 @@ class Config:
     OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-3.5-turbo")
     OPENAI_BASE_URL: str = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
-  # ── Vector Store Settings ─────────────────────────────────────────────
-    VECTOR_STORE: str = os.getenv("VECTOR_STORE", "faiss")
+    # ── Vector Store Settings ─────────────────────────────────────────────
+    VECTOR_STORE: str = os.getenv("VECTOR_STORE", "milvus")
+    MILVUS_URI: str = os.getenv("MILVUS_URI", "./milvus_lite.db")
+    MILVUS_COLLECTION: str = os.getenv("MILVUS_COLLECTION", "docuquery")
 
     # ── Embedding Settings ────────────────────────────────────────────────
     EMBEDDING_MODEL: str = os.getenv(

@@ -132,7 +132,7 @@ if "show_arch" not in st.session_state:
 st.markdown("""
 <div class="main-header">
     <h1>📚 DocuQuery</h1>
-    <p>RAG-powered document Q&A · HuggingFace Embeddings · FAISS · LangChain</p>
+    <p>RAG-powered document Q&A · HuggingFace Embeddings · Milvus · LangChain</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -143,13 +143,13 @@ with st.sidebar:
     try:
         has_data = collection_exists_and_has_data()
         st.markdown(
-            f'<span class="status-ok">● FAISS Vector Store Active</span> '
+            f'<span class="status-ok">● Milvus Vector Store Active</span> '
             f'{"— documents indexed" if has_data else "— no documents yet"}',
             unsafe_allow_html=True
         )
     except Exception:
         st.markdown(
-            '<span class="status-warn">● FAISS Vector Store Inactive</span> — start Milvus first',
+            '<span class="status-warn">● Milvus Vector Store Inactive</span> — check your Milvus connection',
             unsafe_allow_html=True
         )
 
